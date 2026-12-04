@@ -19,11 +19,14 @@ Validation strategy: Chronological split (train on Jan–Sep 2025, hold out Oct 
 since the actual validation/December data occurs after the training period — a random split would leak future information and overstate performance.
 
 ● Data quality: Training and validation data each contain missing values (674 and 414 cells respectively).
+
 Numeric columns are median-imputed; categorical columns are most-frequent-imputed. All preprocessing is fi t only on 
 training data via a Pipeline + ColumnTransformer, so validation/prediction data never infl uences the imputation or encoding statistics.
-●
+
+
 ● Model: HistGradientBoostingRegressor excels at capturing complex, non-linear interactions across tabular features while staying 
-fast and well-regularized on medium-sized datasets (roughly 5,000 to 500,000 rows). ● 
+fast and well-regularized on medium-sized datasets (roughly 5,000 to 500,000 rows).
+● 
 
 ● December scenarios:plots candidate_december.png,
 reviewers can immediately see whether your model learned real temporal/seasonal freight patterns (such as day-of-week eff ects and mid-to-late
@@ -31,16 +34,20 @@ December holiday rate spikes :
 
 Your predictions strictly for that one fi xed shipment repeated across 2025-12-01 through 2025-12-31
 File score.py Actually Does the following:
+
 1. Validates Your Main Test Predictions across 12000 rows. 
 (validate_predictions):
+
  ○ Checks that your main output CSV has exact columns load_id,predicted_rate, contains all 12,000 IDs 
 (TE-000001 to TE-012000) without duplicates or NaNs, and ensures every predicted rate is a positive fi nite number.
 
 3. Validates Your Fixed-Route December Predictions (validate_december):
-4.  ○ Checks that your completed december_chart_inputs.csv covers all 31 days 
+4. 
+5.  ○ Checks that your completed december_chart_inputs.csv covers all 31 days 
 of December 2025 (2025-12-01 to 2025-12-31) while holding all other shipment attributes constant (Lexington → Fort Wayne, 360 miles, Dry Van, 32,000 lb)
 
 . 3. Plots December Seasonality Behavior (save_december_chart):
+
 ○ Generates scorer_results/candidate_december.png, plotting how your model's predicted 
 rate fl uctuates across the 31 days of December 2025 when only the date changes (allowing reviewers/Spotter to visually check whether your model captures 
 holiday/year-end freight spikes without comparing it to full-year averages).
